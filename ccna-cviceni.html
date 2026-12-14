@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>CCNA 1 — procvičování</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #e4e9f1;
+      --paper: #ffffff;
+      --wash: #f3f6fb;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #16834b;
+      --green-wash: #eaf8f0;
+      --red: #c43434;
+      --red-wash: #fff0ef;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--wash); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .hero {
+      padding: 28px max(24px, calc((100% - 1440px) / 2));
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 86% 0%, rgba(37, 99, 235, .38), transparent 36%),
+        linear-gradient(120deg, #101827, #172746 72%, #12203a);
+    }
+    .hero-top { display: flex; align-items: center; gap: 12px; color: #b9c9e8; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #536c99; border-radius: 10px; color: #fff; font-size: 14px; letter-spacing: 0; }
+    .hero h1 { margin: 22px 0 8px; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.04em; }
+    .hero p { margin: 0; color: #c2cce0; font-size: 15px; }
+    .hero-meta { display: flex; align-items: center; gap: 14px; margin-top: 24px; max-width: 720px; }
+    .hero-meta span { flex: 0 0 auto; color: #e7eefb; font-size: 13px; font-weight: 650; }
+    .progress-track { height: 7px; flex: 1; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.17); }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: #61d5a5; transition: width .2s ease; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+    .hero-actions .button { border-color: #5478ba; background: #2854a1; }
+    .hero-actions .button:hover { background: #3567bd; }
+    .hero-actions .button.secondary { border-color: #8299bd; background: transparent; color: #edf3ff; }
+    .hero-actions .button.secondary:hover { background: rgba(255,255,255,.1); }
+    .exam-status { color: #d7e3f8; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; width: min(1440px, 100%); margin: 0 auto; padding: 24px; align-items: start; }
+    .sidebar, .question-card { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 8px 26px rgba(16, 24, 40, .045); }
+    .sidebar { position: sticky; top: 16px; max-height: calc(100vh - 32px); padding: 18px; overflow: auto; }
+    .sidebar h2 { margin: 0 0 14px; font-size: 14px; }
+    .jump-row { display: flex; gap: 8px; }
+    .jump-row input { min-width: 0; width: 100%; }
+    input[type="number"], input[type="search"] { height: 40px; padding: 0 11px; border: 1px solid #cfd7e4; border-radius: 9px; background: #fff; color: var(--ink); }
+    .button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid transparent; border-radius: 9px; background: var(--blue); color: #fff; font-weight: 700; transition: background .15s, transform .15s; }
+    .button:hover { background: var(--blue-dark); }
+    .button:active { transform: translateY(1px); }
+    .button.secondary { border-color: #d7deea; background: #fff; color: #344054; }
+    .button.secondary:hover { background: #f5f7fb; }
+    .button.ghost { border-color: transparent; background: transparent; color: #536179; }
+    .button.ghost:hover { background: #f2f5f9; }
+    .button:disabled { cursor: not-allowed; opacity: .45; }
+    .sidebar-label { margin: 18px 0 9px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .filter-button { min-height: 32px; padding: 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #67748a; font-size: 11px; font-weight: 700; }
+    .filter-button.active { border-color: #d8e4ff; background: #eef4ff; color: #1d4ed8; }
+    .question-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .question-chip { position: relative; min-width: 0; height: 34px; border: 1px solid #e1e6ef; border-radius: 8px; background: #fff; color: #475467; font-size: 11px; font-weight: 700; }
+    .question-chip:hover { border-color: #8eafff; color: #1d4ed8; }
+    .question-chip.current { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .question-chip.correct:not(.current) { border-color: #b5e3c9; background: var(--green-wash); color: var(--green); }
+    .question-chip.wrong:not(.current) { border-color: #ffc9c4; background: var(--red-wash); color: var(--red); }
+    .question-chip.done:not(.current) { border-color: #d7dce5; background: #f3f4f6; color: #5d6573; }
+    .sidebar-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+    .sidebar-footer button { padding: 5px 0; font-size: 11px; }
+
+    .main { min-width: 0; }
+    .question-card { min-height: 510px; padding: clamp(20px, 4vw, 42px); }
+    .question-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+    .question-count { flex: 0 0 auto; padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; color: #667085; font-size: 12px; font-weight: 700; }
+    .question-card h2 { margin: 19px 0 22px; font-size: clamp(21px, 3vw, 29px); line-height: 1.38; letter-spacing: -.025em; }
+    .question-images { display: grid; gap: 12px; margin: 0 0 22px; }
+    .question-images img { display: block; max-width: 100%; max-height: 560px; margin: 0 auto; border: 1px solid var(--line); border-radius: 12px; object-fit: contain; }
+    .instruction { margin: -10px 0 16px; color: var(--muted); font-size: 13px; }
+    .options { display: grid; gap: 10px; }
+    .option {
+      display: flex; align-items: flex-start; gap: 12px; min-height: 54px; padding: 15px 16px;
+      border: 1px solid #dfe5ef; border-radius: 12px; background: #fff; color: #344054;
+      line-height: 1.5; transition: border-color .15s, background .15s;
+    }
+    .option:hover { border-color: #a7bef8; background: #f9fbff; }
+    .option input { flex: 0 0 auto; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--blue); }
+    .option.correct { border-color: #91d4ae; background: var(--green-wash); color: #12663b; }
+    .option.incorrect { border-color: #ffb6ae; background: var(--red-wash); color: #a62929; }
+    .option-body { min-width: 0; }
+    .option-body img { display: block; width: min(230px, 100%); max-height: 150px; margin: 0 0 8px; border-radius: 7px; object-fit: contain; }
+
+    .matching-list { display: grid; gap: 10px; }
+    .match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, .9fr); align-items: center; gap: 14px; padding: 13px 15px; border: 1px solid #dfe5ef; border-radius: 12px; background: #fff; }
+    .match-prompt { font-size: 14px; line-height: 1.45; }
+    .match-row select { width: 100%; min-height: 42px; padding: 8px 35px 8px 11px; border: 1px solid #cfd7e4; border-radius: 9px; background: #fff; color: #344054; }
+    .match-row.correct { border-color: #91d4ae; background: var(--green-wash); }
+    .match-row.incorrect { border-color: #ffb6ae; background: var(--red-wash); }
+    .ungraded-note { padding: 18px; border: 1px dashed #cbd4e2; border-radius: 12px; background: #f8fafc; color: #536179; font-size: 14px; line-height: 1.6; }
+    .ungraded-note strong { color: var(--ink); }
+    .answer-actions { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+    .feedback { min-height: 0; margin-top: 16px; border-radius: 11px; font-size: 14px; line-height: 1.55; }
+    .feedback:not(:empty) { padding: 13px 15px; }
+    .feedback.success { background: var(--green-wash); color: #12663b; }
+    .feedback.error { background: var(--red-wash); color: #a62929; }
+    .feedback.neutral { background: #f1f5f9; color: #475467; }
+    .exam-result { margin-bottom: 20px; padding: 16px 18px; border: 1px solid #d5deed; border-radius: 12px; background: #f5f8ff; color: #344054; line-height: 1.55; }
+    .exam-result.pass { border-color: #a8dfbd; background: var(--green-wash); color: #12663b; }
+    .exam-result.fail { border-color: #ffc9c4; background: var(--red-wash); color: #a62929; }
+    .exam-result strong { display: block; margin-bottom: 4px; font-size: 17px; }
+    .explanation { margin-top: 15px; padding: 15px 17px; border-left: 3px solid #93b4ff; border-radius: 0 10px 10px 0; background: #f5f8ff; color: #475467; font-size: 14px; line-height: 1.7; white-space: pre-line; }
+    .explanation strong { display: block; margin-bottom: 5px; color: #334155; }
+    .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .nav-row .button { min-width: 130px; }
+    .nav-hint { color: #7a8495; font-size: 12px; text-align: center; }
+    .empty-state { padding: 28px; border: 1px dashed #ccd5e2; border-radius: 14px; color: var(--muted); text-align: center; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 3; max-width: min(420px, calc(100vw - 40px)); padding: 12px 16px; border-radius: 10px; background: #182230; color: #fff; box-shadow: 0 8px 24px #17203333; font-size: 13px; }
+    [hidden] { display: none !important; }
+    button:focus-visible, input:focus-visible, select:focus-visible, .option:has(input:focus-visible) { outline: 3px solid #9db8ff; outline-offset: 2px; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
+      .sidebar { position: static; max-height: 45vh; padding: 14px; }
+      .question-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+      .question-chip { height: 32px; }
+      .sidebar-label { margin-top: 14px; }
+    }
+    @media (max-width: 560px) {
+      .hero { padding: 22px 18px; }
+      .hero h1 { margin-top: 18px; }
+      .hero-meta { gap: 10px; }
+      .layout { padding: 10px; }
+      .sidebar, .question-card { border-radius: 14px; }
+      .sidebar { max-height: 38vh; }
+      .question-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+      .question-chip { height: 31px; font-size: 10px; }
+      .question-card { min-height: 0; padding: 20px 16px; }
+      .question-top { gap: 8px; }
+      .question-count { padding: 6px 8px; font-size: 10px; }
+      .option { min-height: 50px; padding: 12px; }
+      .match-row { grid-template-columns: 1fr; gap: 9px; }
+      .nav-row { gap: 7px; }
+      .nav-row .button { min-width: 0; padding: 0 10px; }
+      .nav-hint { display: none; }
+      .answer-actions { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-top"><span class="brand-mark">CC</span><span>Studijní režim · Introduction to Networks</span></div>
+    <h1>Procvičování CCNA 1</h1>
+    <p id="mode-description">Procházejte otázky vlastním tempem. U jedné správné odpovědi se výsledek ukáže hned, u více odpovědí a přiřazování až po kontrole.</p>
+    <div class="hero-actions">
+      <button id="simulation-button" class="button" type="button">Spustit simulaci CCNA Final Exam</button>
+      <button id="return-practice-button" class="button secondary" type="button" hidden>Zpět k procvičování</button>
+      <span id="exam-status" class="exam-status" aria-live="polite"></span>
+    </div>
+    <div class="hero-meta">
+      <span id="progress-label">0 / 0 zodpovězeno</span>
+      <div class="progress-track" aria-label="Průběh procvičování"><div id="progress-fill" class="progress-fill"></div></div>
+      <span id="score-label">Správně: 0</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Navigace mezi otázkami">
+      <h2>Přejít na otázku</h2>
+      <form id="jump-form" class="jump-row">
+        <input id="jump-input" type="number" min="1" inputmode="numeric" placeholder="Číslo zdroje" aria-label="Číslo otázky v podkladu">
+        <button class="button" type="submit">Přejít</button>
+      </form>
+      <div class="sidebar-label">Zobrazit</div>
+      <div class="filters" role="group" aria-label="Filtrovat otázky">
+        <button class="filter-button active" type="button" data-filter="all">Všechny</button>
+        <button class="filter-button" type="button" data-filter="unanswered">Nezodp.</button>
+        <button class="filter-button" type="button" data-filter="wrong">Chybné</button>
+      </div>
+      <div class="sidebar-label">Seznam otázek</div>
+      <nav id="question-grid" class="question-grid" aria-label="Seznam otázek"></nav>
+      <div class="sidebar-footer">
+        <button id="reset-button" class="button ghost" type="button">Vynulovat postup</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="question-card" class="question-card" aria-live="polite">
+        <div class="empty-state">Načítám otázky…</div>
+      </section>
+      <div class="nav-row">
+        <button id="previous-button" class="button secondary" type="button">← Předchozí</button>
+        <span class="nav-hint">Výsledky se ukládají v tomto prohlížeči.</span>
+        <button id="next-button" class="button" type="button">Další otázka →</button>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="./ccna-data.js"></script>
+  <script>
+    (() => {
+      const questions = window.QUIZ_QUESTIONS || [];
+      const storageKey = "ccna-itn-practice-v1";
+      const examStorageKey = "ccna-itn-simulation-v1";
+      const examLength = 60;
+      const examDuration = 75 * 60 * 1000;
+      const passRate = 0.7;
+      const card = document.getElementById("question-card");
+      const grid = document.getElementById("question-grid");
+      const toast = document.getElementById("toast");
+      const simulationButton = document.getElementById("simulation-button");
+      const examStatus = document.getElementById("exam-status");
+      let activeQuestions = questions;
+      let current = 0;
+      let filter = "all";
+      let toastTimer;
+      let states = loadStates();
+      let simulation = null;
+
+      function loadStates() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(storageKey) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (error) {
+          showToast("Uložený postup se nepodařilo načíst; procvičování bude pokračovat bez něj.");
+          return {};
+        }
+      }
+
+      function loadSimulation() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(examStorageKey) || "null");
+          if (!parsed || !Array.isArray(parsed.questionIds) || parsed.questionIds.length !== examLength) return null;
+          if (!parsed.questionIds.every((id) => questions.some((question) => question.id === id && question.mode !== "ungraded"))) return null;
+          parsed.answers = parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {};
+          return parsed;
+        } catch (error) {
+          showToast("Rozpracovanou simulaci se nepodařilo načíst.");
+          return null;
+        }
+      }
+
+      simulation = loadSimulation();
+      if (simulation) {
+        activeQuestions = simulation.questionIds.map((id) => questions.find((question) => question.id === id));
+        current = Math.min(simulation.position || 0, activeQuestions.length - 1);
+      }
+
+      function saveStates() {
+        if (simulation) {
+          saveSimulation();
+          updateProgress();
+          renderGrid();
+          return;
+        }
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(states));
+        } catch (error) {
+          showToast("Postup se nepodařilo uložit. Zkontrolujte nastavení úložiště prohlížeče.");
+        }
+        updateProgress();
+        renderGrid();
+      }
+
+      function saveSimulation() {
+        simulation.position = current;
+        try {
+          localStorage.setItem(examStorageKey, JSON.stringify(simulation));
+        } catch (error) {
+          showToast("Simulaci se nepodařilo uložit. Zkontrolujte nastavení úložiště prohlížeče.");
+        }
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 4200);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function getState(index) {
+        if (simulation) {
+          const question = activeQuestions[index];
+          const saved = simulation.answers[question.id] || { selected: [], matches: [] };
+          if (simulation.finished) return saved;
+          const answered = Boolean(saved.selected?.length || saved.matches?.some(Boolean));
+          return { ...saved, status: answered ? "answered" : "unanswered" };
+        }
+        return states[index] || { selected: [], matches: [], status: "unanswered" };
+      }
+
+      function setState(index, nextState) {
+        if (simulation) {
+          const question = activeQuestions[index];
+          simulation.answers[question.id] = { selected: nextState.selected || [], matches: nextState.matches || [] };
+          saveStates();
+          return;
+        }
+        states[index] = nextState;
+        saveStates();
+      }
+
+      function statusFor(index) {
+        if (simulation) return getState(index).status;
+        return states[index] ? states[index].status : "unanswered";
+      }
+
+      function updateProgress() {
+        const itemStates = activeQuestions.map((_, index) => getState(index));
+        const attempted = itemStates.filter((state) => simulation ? state.status !== "unanswered" : ["correct", "wrong", "done"].includes(state.status)).length;
+        const correct = itemStates.filter((state) => state.status === "correct").length;
+        const progressState = simulation && simulation.finished ? "vyhodnoceno" : "zodpovězeno";
+        document.getElementById("progress-label").textContent = `${attempted} / ${activeQuestions.length} ${progressState}`;
+        document.getElementById("score-label").textContent = simulation && !simulation.finished ? "Simulace probíhá" : `Správně: ${correct}`;
+        document.getElementById("progress-fill").style.width = `${activeQuestions.length ? attempted / activeQuestions.length * 100 : 0}%`;
+      }
+
+      function visibleIndexes() {
+        return activeQuestions.map((_, index) => index).filter((index) => {
+          if (simulation) return true;
+          const status = statusFor(index);
+          if (filter === "unanswered") return status === "unanswered";
+          if (filter === "wrong") return status === "wrong";
+          return true;
+        });
+      }
+
+      function chipLabel(question, index) {
+        if (simulation) return String(index + 1);
+        return question.case ? `${question.source}.${question.case}` : String(question.source);
+      }
+
+      function renderGrid() {
+        const visible = visibleIndexes();
+        grid.innerHTML = visible.map((index) => {
+          const question = activeQuestions[index];
+          const state = statusFor(index);
+          const classes = ["question-chip", index === current ? "current" : "", state === "correct" ? "correct" : "", state === "wrong" ? "wrong" : "", state === "done" || state === "answered" ? "done" : ""].filter(Boolean).join(" ");
+          const label = chipLabel(question, index);
+          return `<button type="button" class="${classes}" data-index="${index}" aria-label="Otázka ${escapeHtml(label)}${state === "correct" ? ", správně" : state === "wrong" ? ", chybně" : ""}" title="Otázka ${escapeHtml(label)}">${escapeHtml(label)}</button>`;
+        }).join("");
+        if (!visible.length) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:12px">Žádné otázky v tomto filtru.</div>';
+        }
+      }
+
+      function renderImages(question) {
+        if (!question.images || !question.images.length) return "";
+        return `<div class="question-images">${question.images.map((image) => `<img src="${escapeHtml(image)}" alt="Obrázek k otázce ${escapeHtml(question.source)}" loading="lazy">`).join("")}</div>`;
+      }
+
+      function renderChoice(question, state) {
+        const multiple = question.options.filter((option) => option.correct).length > 1;
+        const selected = new Set(state.selected || []);
+        const submitted = simulation ? simulation.finished : state.status === "correct" || state.status === "wrong";
+        const disabled = simulation && simulation.finished ? "disabled" : "";
+        const optionMarkup = question.options.map((option, index) => {
+          const checked = selected.has(index) ? "checked" : "";
+          const type = multiple ? "checkbox" : "radio";
+          const correctness = submitted && option.correct ? "correct" : submitted && selected.has(index) && !option.correct ? "incorrect" : "";
+          const media = option.image ? `<img src="${escapeHtml(option.image)}" alt="${escapeHtml(option.text)}" loading="lazy">` : "";
+          return `<label class="option ${correctness}">
+            <input type="${type}" name="answer" value="${index}" data-option="${index}" ${checked} ${disabled} aria-label="${escapeHtml(option.text)}">
+            <span class="option-body">${media}${escapeHtml(option.text)}</span>
+          </label>`;
+        }).join("");
+        const instruction = simulation
+          ? multiple ? `Vyberte všechny správné možnosti (${question.options.filter((option) => option.correct).length}). Odpovědi se vyhodnotí až po odevzdání zkoušky.` : "Vyberte jednu odpověď. Výsledky se zobrazí až po odevzdání zkoušky."
+          : multiple
+          ? `Vyberte všechny správné možnosti (${question.options.filter((option) => option.correct).length}) a potom odpověď vyhodnoťte.`
+          : "Vyberte jednu odpověď. Vyhodnotí se okamžitě.";
+        const button = multiple && !simulation ? '<button class="button" type="button" data-action="grade">Vyhodnotit odpověď</button>' : "";
+        return `<p class="instruction">${instruction}</p><div class="options">${optionMarkup}</div><div class="answer-actions">${button}</div>`;
+      }
+
+      function renderMatching(question, state) {
+        const selected = state.matches || [];
+        const answers = [...new Set(question.matches.map((match) => match.answer))];
+        const submitted = simulation ? simulation.finished : state.status === "correct" || state.status === "wrong";
+        const disabled = simulation && simulation.finished ? "disabled" : "";
+        const rows = question.matches.map((match, index) => {
+          const choices = answers.map((answer) => `<option value="${escapeHtml(answer)}" ${selected[index] === answer ? "selected" : ""}>${escapeHtml(answer)}</option>`).join("");
+          const result = submitted ? (selected[index] === match.answer ? "correct" : "incorrect") : "";
+          return `<div class="match-row ${result}">
+            <label class="match-prompt" for="match-${index}">${escapeHtml(match.prompt)}</label>
+            <select id="match-${index}" data-match="${index}" ${disabled} aria-label="Přiřadit odpověď k: ${escapeHtml(match.prompt)}">
+              <option value="">Vyberte odpověď…</option>${choices}
+            </select>
+          </div>`;
+        }).join("");
+        const instruction = simulation ? "Přiřaďte všechny položky. Výsledky se zobrazí až po odevzdání zkoušky." : "Přiřaďte ke každému bodu správnou možnost a potom výběr vyhodnoťte.";
+        const button = simulation ? "" : '<div class="answer-actions"><button class="button" type="button" data-action="grade">Vyhodnotit přiřazení</button></div>';
+        return `<p class="instruction">${instruction}</p>
+          <div class="matching-list">${rows}</div>
+          ${button}`;
+      }
+
+      function feedbackMarkup(question, state) {
+        if (simulation && !simulation.finished) return "";
+        if (state.status === "unanswered") return "";
+        if (state.status === "done") {
+          return '<div class="feedback neutral">Označeno jako procvičené. Zdroj u této úlohy neobsahuje úplný klíč odpovědí, proto ji nelze automaticky vyhodnotit.</div>';
+        }
+        const success = state.status === "correct";
+        const message = success
+          ? "Správně — přesně tak!"
+          : simulation ? "Nesprávně. Správná odpověď je zvýrazněná." : "To není úplně správně. Zkuste odpověď upravit a vyhodnotit znovu.";
+        const explanation = question.explanation ? `<div class="explanation"><strong>Vysvětlení z podkladu</strong>${escapeHtml(question.explanation)}</div>` : "";
+        return `<div class="feedback ${success ? "success" : "error"}">${message}</div>${explanation}`;
+      }
+
+      function updateExamControls() {
+        const filters = document.querySelector(".filters");
+        const resetButton = document.getElementById("reset-button");
+        filters.hidden = Boolean(simulation);
+        resetButton.hidden = Boolean(simulation);
+        document.getElementById("return-practice-button").hidden = !simulation || !simulation.finished;
+        document.getElementById("jump-input").placeholder = simulation ? "Číslo 1–60" : "Číslo zdroje";
+        document.getElementById("jump-input").setAttribute("aria-label", simulation ? "Číslo otázky v simulaci" : "Číslo otázky v podkladu");
+        document.getElementById("mode-description").textContent = simulation && !simulation.finished
+          ? "Simulace probíhá bez průběžné nápovědy. Odpovědi vyhodnotíme až po odevzdání."
+          : simulation
+          ? "Simulace je dokončena. Projděte si vyhodnocení a vysvětlení odpovědí."
+          : "Procházejte otázky vlastním tempem. U jedné správné odpovědi se výsledek ukáže hned, u více odpovědí a přiřazování až po kontrole.";
+        if (!simulation) {
+          simulationButton.textContent = "Spustit simulaci CCNA Final Exam";
+          simulationButton.dataset.action = "start";
+          examStatus.textContent = "60 otázek · 75 minut · hranice 70 %";
+          return;
+        }
+        if (simulation.finished) {
+          simulationButton.textContent = "Nová simulace";
+          simulationButton.dataset.action = "restart";
+          const correct = activeQuestions.filter((_, index) => getState(index).status === "correct").length;
+          examStatus.textContent = `Výsledek: ${correct}/${activeQuestions.length} · ${Math.round(correct / activeQuestions.length * 100)} %`;
+          return;
+        }
+        simulationButton.textContent = "Odevzdat zkoušku";
+        simulationButton.dataset.action = "finish";
+        const remaining = Math.max(0, simulation.expiresAt - Date.now());
+        const totalSeconds = Math.ceil(remaining / 1000);
+        const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+        const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+        examStatus.textContent = `Zbývá ${minutes}:${seconds}`;
+      }
+
+      function resultMarkup() {
+        if (!simulation || !simulation.finished) return "";
+        const correct = activeQuestions.filter((_, index) => getState(index).status === "correct").length;
+        const percentage = Math.round(correct / activeQuestions.length * 100);
+        const passed = percentage >= passRate * 100;
+        return `<div class="exam-result ${passed ? "pass" : "fail"}">
+          <strong>${passed ? "Zkoušku jste splnil." : "Zkoušku se nepodařilo splnit."}</strong>
+          Výsledek ${correct} z ${activeQuestions.length} (${percentage} %). Pro úspěch je potřeba alespoň ${Math.ceil(activeQuestions.length * passRate)} správných odpovědí.
+          Níže si můžete projít odpovědi a vysvětlení.
+        </div>`;
+      }
+
+      function render() {
+        if (!activeQuestions.length) {
+          card.innerHTML = '<div class="empty-state">Otázky se nenačetly. Zkontrolujte, že soubor <strong>ccna-data.js</strong> leží vedle této stránky.</div>';
+          return;
+        }
+        const question = activeQuestions[current];
+        const state = getState(current);
+        const kind = question.mode === "choice" ? (question.options.filter((option) => option.correct).length > 1 ? "Více správných odpovědí" : "Jedna správná odpověď") : question.mode === "matching" ? "Přiřazování" : "Samostatné procvičení";
+        const caseText = question.case ? ` · varianta ${question.case}/${question.caseTotal}` : "";
+        const questionTitle = simulation ? `Simulace CCNA Final Exam · otázka ${current + 1}` : `CCNA 1 · otázka ${question.source}${caseText} · ${kind}`;
+        let body;
+        if (question.mode === "choice") body = renderChoice(question, state);
+        else if (question.mode === "matching") body = renderMatching(question, state);
+        else body = `<div class="ungraded-note"><strong>Interaktivní zadání</strong><br>Zdroj obsahuje pouze pokyn k přiřazení, ale neuvádí seznam položek ani klíč potřebný ke kontrole. Odpověď si zkuste sestavit samostatně a poté otázku označte jako procvičenou.</div>
+          <div class="answer-actions"><button class="button secondary" type="button" data-action="done">Označit jako procvičené</button></div>`;
+        card.innerHTML = `<div class="question-top">
+            <div class="eyebrow">${escapeHtml(questionTitle)}</div>
+            <span class="question-count">${current + 1} / ${activeQuestions.length}</span>
+          </div>
+          ${resultMarkup()}
+          <h2>${escapeHtml(question.prompt)}</h2>
+          ${renderImages(question)}
+          ${body}
+          <div id="feedback">${feedbackMarkup(question, state)}</div>`;
+        document.getElementById("previous-button").disabled = current === 0;
+        document.getElementById("next-button").disabled = current === activeQuestions.length - 1;
+        document.getElementById("jump-input").max = String(simulation ? activeQuestions.length : Math.max(...questions.map((item) => item.source)));
+        updateExamControls();
+        renderGrid();
+      }
+
+      function startSimulation() {
+        const bySource = new Map();
+        questions.filter((question) => question.mode !== "ungraded").forEach((question) => {
+          if (!bySource.has(question.source)) bySource.set(question.source, []);
+          bySource.get(question.source).push(question);
+        });
+        const groups = [...bySource.values()];
+        if (groups.length < examLength) {
+          showToast("V dostupném zdroji není dost unikátních otázek pro simulaci.");
+          return;
+        }
+        for (let index = groups.length - 1; index > 0; index--) {
+          const swap = Math.floor(Math.random() * (index + 1));
+          [groups[index], groups[swap]] = [groups[swap], groups[index]];
+        }
+        activeQuestions = groups.slice(0, examLength).map((variants) => variants[Math.floor(Math.random() * variants.length)]);
+        simulation = {
+          questionIds: activeQuestions.map((question) => question.id),
+          answers: {},
+          startedAt: Date.now(),
+          expiresAt: Date.now() + examDuration,
+          finished: false,
+          position: 0
+        };
+        current = 0;
+        filter = "all";
+        saveSimulation();
+        updateProgress();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function answerIsCorrect(question, answer) {
+        if (question.mode === "choice") {
+          const correct = question.options.map((option, index) => option.correct ? index : -1).filter((index) => index >= 0).sort((a, b) => a - b);
+          const selected = [...(answer.selected || [])].sort((a, b) => a - b);
+          return correct.length === selected.length && correct.every((value, index) => value === selected[index]);
+        }
+        if (question.mode === "matching") {
+          return question.matches.every((match, index) => (answer.matches || [])[index] === match.answer);
+        }
+        return false;
+      }
+
+      function finishSimulation(expired) {
+        if (!simulation || simulation.finished) return;
+        const unanswered = activeQuestions.filter((_, index) => getState(index).status === "unanswered").length;
+        if (!expired && unanswered && !window.confirm(`Zbývá ${unanswered} nezodpovězených otázek. Opravdu chcete zkoušku odevzdat?`)) return;
+        activeQuestions.forEach((question) => {
+          const answer = simulation.answers[question.id] || { selected: [], matches: [] };
+          simulation.answers[question.id] = {
+            ...answer,
+            status: answerIsCorrect(question, answer) ? "correct" : "wrong"
+          };
+        });
+        simulation.finished = true;
+        simulation.finishedAt = Date.now();
+        saveSimulation();
+        updateProgress();
+        render();
+        if (expired) showToast("Čas vypršel. Simulace byla automaticky odevzdána.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function grade() {
+        if (simulation) return;
+        const question = activeQuestions[current];
+        const state = getState(current);
+        let isCorrect = false;
+        if (question.mode === "choice") {
+          const correct = question.options.map((option, index) => option.correct ? index : -1).filter((index) => index >= 0).sort((a, b) => a - b);
+          const selected = [...(state.selected || [])].sort((a, b) => a - b);
+          if (!selected.length) {
+            showToast("Nejdřív vyberte alespoň jednu možnost.");
+            return;
+          }
+          isCorrect = correct.length === selected.length && correct.every((value, index) => value === selected[index]);
+        } else if (question.mode === "matching") {
+          const values = state.matches || [];
+          if (values.length !== question.matches.length || values.some((value) => !value)) {
+            showToast("Doplňte přiřazení u všech položek.");
+            return;
+          }
+          isCorrect = question.matches.every((match, index) => values[index] === match.answer);
+        }
+        setState(current, { ...state, status: isCorrect ? "correct" : "wrong" });
+        render();
+      }
+
+      card.addEventListener("change", (event) => {
+        const question = activeQuestions[current];
+        const state = getState(current);
+        if (event.target.matches("[data-option]")) {
+          const index = Number(event.target.dataset.option);
+          const selected = new Set(state.selected || []);
+          if (event.target.type === "checkbox") {
+            if (event.target.checked) selected.add(index); else selected.delete(index);
+          } else {
+            selected.clear();
+            selected.add(index);
+          }
+          if (simulation) {
+            setState(current, { ...state, selected: [...selected], status: "answered" });
+            return;
+          }
+          const nextState = { ...state, selected: [...selected], status: "unanswered" };
+          states[current] = nextState;
+          if (question.options.filter((option) => option.correct).length === 1) {
+            const correct = question.options.findIndex((option) => option.correct);
+            nextState.status = index === correct ? "correct" : "wrong";
+            states[current] = nextState;
+            saveStates();
+            render();
+          } else {
+            saveStates();
+            const feedback = document.getElementById("feedback");
+            if (feedback) feedback.innerHTML = "";
+          }
+        }
+        if (event.target.matches("[data-match]")) {
+          const matches = [...(state.matches || [])];
+          matches[Number(event.target.dataset.match)] = event.target.value;
+          if (simulation) {
+            setState(current, { ...state, matches, status: "answered" });
+            return;
+          }
+          states[current] = { ...state, matches, status: "unanswered" };
+          saveStates();
+          const feedback = document.getElementById("feedback");
+          if (feedback) feedback.innerHTML = "";
+          document.querySelectorAll(".match-row").forEach((row) => row.classList.remove("correct", "incorrect"));
+        }
+      });
+
+      card.addEventListener("click", (event) => {
+        const action = event.target.closest("[data-action]");
+        if (!action) return;
+        if (!simulation && action.dataset.action === "grade") grade();
+        if (!simulation && action.dataset.action === "done") {
+          setState(current, { ...getState(current), status: "done" });
+          render();
+        }
+      });
+
+      grid.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-index]");
+        if (!button) return;
+        current = Number(button.dataset.index);
+        if (simulation) saveSimulation();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("jump-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const number = Number(document.getElementById("jump-input").value);
+        const target = simulation ? number - 1 : questions.findIndex((question) => question.source === number);
+        if (target < 0) {
+          showToast(simulation ? "Zadejte číslo otázky od 1 do 60." : "Takové číslo otázky v podkladu nebylo nalezeno.");
+          return;
+        }
+        if (target >= activeQuestions.length) {
+          showToast(simulation ? "Zadejte číslo otázky od 1 do 60." : "Takové číslo otázky v podkladu nebylo nalezeno.");
+          return;
+        }
+        current = target;
+        if (simulation) saveSimulation();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.querySelector(".filters").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-filter]");
+        if (!button) return;
+        filter = button.dataset.filter;
+        document.querySelectorAll(".filter-button").forEach((item) => item.classList.toggle("active", item === button));
+        renderGrid();
+      });
+
+      document.getElementById("previous-button").addEventListener("click", () => {
+        if (current > 0) { current--; if (simulation) saveSimulation(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      });
+      document.getElementById("next-button").addEventListener("click", () => {
+        if (current < activeQuestions.length - 1) { current++; if (simulation) saveSimulation(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      });
+      document.getElementById("reset-button").addEventListener("click", () => {
+        if (simulation) return;
+        if (!window.confirm("Opravdu chcete vynulovat uložené odpovědi?")) return;
+        states = {};
+        try { localStorage.removeItem(storageKey); }
+        catch (error) { showToast("Uložený postup se nepodařilo z úložiště odstranit."); }
+        render();
+        updateProgress();
+      });
+
+      simulationButton.addEventListener("click", () => {
+        if (!simulation) {
+          startSimulation();
+          return;
+        }
+        if (!simulation.finished) {
+          finishSimulation(false);
+          return;
+        }
+        if (window.confirm("Spustit novou simulaci? Výsledek předchozí simulace bude nahrazen.")) startSimulation();
+      });
+
+      if (!questions.length) {
+        render();
+      } else {
+        if (simulation && !simulation.finished && simulation.expiresAt <= Date.now()) finishSimulation(true);
+        updateProgress();
+        render();
+      }
+
+      window.setInterval(() => {
+        if (simulation && !simulation.finished) {
+          updateExamControls();
+          if (simulation.expiresAt <= Date.now()) finishSimulation(true);
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>
